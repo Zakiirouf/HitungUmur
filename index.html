@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Umur Super Cepat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      width: 340px;
+      text-align: center;
+    }
+    input[type="text"], button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .hasil {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+    .note {
+      font-size: 14px;
+      color: #777;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kalkulator Umur Super Cepat</h2>
+    <form id="formUmur">
+      <label for="tanggal_lahir">Masukkan Tanggal Lahir:</label>
+      <input type="text" id="tanggal_lahir" placeholder="contoh: 25082022" maxlength="8" required autofocus>
+      <div class="note">Format: DDMMYYYY (tanpa tanda /)</div>
+      <button type="submit">Hitung Umur</button>
+    </form>
+
+    <div id="hasil" class="hasil"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("formUmur");
+    const input = document.getElementById("tanggal_lahir");
+    const hasilDiv = document.getElementById("hasil");
+
+    // Fokus otomatis
+    input.focus();
+
+    // Kalau user tekan "/", langsung fokus ke input
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/") {
+        e.preventDefault();
+        input.focus();
+        input.select();
+      }
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault(); // Biar gak reload halaman
+
+      const inputVal = input.value.trim();
+      hasilDiv.style.color = "#333"; // Reset warna
+
+      if (!/^\d{8}$/.test(inputVal)) {
+        hasilDiv.textContent = "Format harus 8 angka (DDMMYYYY)";
+        hasilDiv.style.color = "red";
+        return;
+      }
+
+      const hari = inputVal.substring(0, 2);
+      const bulan = inputVal.substring(2, 4);
+      const tahun = inputVal.substring(4, 8);
+
+      const tanggalLahir = new Date(`${tahun}-${bulan}-${hari}`);
+
+      // Cek validitas tanggal
+      if (
+        tanggalLahir.getFullYear() != tahun ||
+        tanggalLahir.getMonth() + 1 != parseInt(bulan) ||
+        tanggalLahir.getDate() != parseInt(hari)
+      ) {
+        hasilDiv.textContent = "Tanggal tidak valid!";
+        hasilDiv.style.color = "red";
+        return;
+      }
+
+      const sekarang = new Date();
+      let tahunUmur = sekarang.getFullYear() - tanggalLahir.getFullYear();
+      let bulanUmur = sekarang.getMonth() - tanggalLahir.getMonth();
+      let hariUmur = sekarang.getDate() - tanggalLahir.getDate();
+
+      if (hariUmur < 0) {
+        bulanUmur--;
+        const prevMonth = new Date(sekarang.getFullYear(), sekarang.getMonth(), 0);
+        hariUmur += prevMonth.getDate();
+      }
+
+      if (bulanUmur < 0) {
+        tahunUmur--;
+        bulanUmur += 12;
+      }
+
+      hasilDiv.textContent = `Umur: ${tahunUmur} tahun, ${bulanUmur} bulan, ${hariUmur} hari`;
+    });
+  </script>
+</body>
+</html>
